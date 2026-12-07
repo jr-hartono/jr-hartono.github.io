@@ -2,7 +2,7 @@
 title: Rebar Cage Welding Robot
 summary: RGB-D vision pipeline on an ABB CRB 15000 that plans collision-free trajectories to each welding point of a rebar cage.
 start: 2026-11
-event: Construction Robotics Hackathon, CTRL e.V.
+context: Construction Robotics Hackathon, CTRL e.V.
 repo: https://github.com/jr-hartono/ctrl_weld
 tags: [ROS 2, Point Clouds, Motion Planning, Docker]
 ---

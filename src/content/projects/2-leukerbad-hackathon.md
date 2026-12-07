@@ -2,7 +2,7 @@
 title: Robotic Thermal Bath Attendant
 summary: A vision-language model plans tasks on a ReBot B601 arm and calls imitation learning policies trained from VR teleoperation.
 start: 2026-11
-event: Leukerbad Robotics Hackathon, EIII Switzerland
+context: Leukerbad Robotics Hackathon, EIII Switzerland
 tags: [VLM, Imitation Learning, LeRobot, VR Teleoperation]
 ---
 

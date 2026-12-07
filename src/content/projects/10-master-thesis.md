@@ -3,7 +3,7 @@ title: "Master's Thesis: Motion Capture for Kinematic Calibration"
 summary: Kinematic calibration and online error compensation of an autonomous mobile manipulator using motion capture, improving positioning accuracy by 75%.
 start: 2026-04
 end: 2026-10
-event: Master's thesis, Laboratory for Machine Tools (WZL), RWTH Aachen
+context: Master's thesis, Laboratory for Machine Tools (WZL), RWTH Aachen
 tags: [Kinematic Calibration, Motion Capture, EKF, ISO 9283]
 ---
 

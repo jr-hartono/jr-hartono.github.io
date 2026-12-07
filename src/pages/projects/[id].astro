@@ -13,7 +13,7 @@ export async function getStaticPaths() {
 }
 
 const { project } = Astro.props;
-const { title, summary, event, tags, repo, cover, coverAlt } = project.data;
+const { title, summary, context, tags, repo, cover, coverAlt } = project.data;
 const { Content } = await render(project);
 ---
 
@@ -22,7 +22,7 @@ const { Content } = await render(project);
 		<header>
 			<a class="back label" href="/">← All projects</a>
 			<p class="label meta accent">
-				{formatDates(project.data)}{event && ` · ${event}`}
+				{formatDates(project.data)}{context && ` · ${context}`}
 			</p>
 			<h1>{title}</h1>
 			<p class="summary muted prose">{summary}</p>

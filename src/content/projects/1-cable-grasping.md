@@ -2,7 +2,7 @@
 title: Cable Grasping for a Dual-Arm Robot Cell
 summary: Object detection, segmentation and grasp pose generation integrated into the ROS 2 stack of a dual-arm Franka Panda cell.
 start: 2025-11
-event: AI + Robotics Hackathon, Robotics Collective Aachen
+context: AI + Robotics Hackathon, Robotics Collective Aachen
 tags: [ROS 2, YOLO, SAM, Grasp Planning]
 ---
 

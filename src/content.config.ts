@@ -20,8 +20,9 @@ const projects = defineCollection({
 				start: z.coerce.date(),
 				// Month it ended, e.g. 2026-10, or "present". Leave out for a single month.
 				end: z.union([z.literal('present'), z.coerce.date()]).optional(),
-				// Event or organization the project was part of
-				event: z.string().optional(),
+				// What the project was part of, e.g. a hackathon and its organizer,
+				// or the institute of a thesis
+				context: z.string().optional(),
 				repo: z.url().optional(),
 				tags: z.array(z.string()).default([]),
 				// Path relative to the Markdown file, e.g. ./images/leap-teleop.jpg
