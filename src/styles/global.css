@@ -23,7 +23,7 @@
 	--font-mono: 'Fira Code Variable', ui-monospace, monospace;
 
 	--ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-	--content-width: 72rem;
+	--content-width: 64rem;
 	--prose-width: 46rem;
 }
 

@@ -73,9 +73,9 @@ const projects = (await getCollection('projects')).sort(
 
 	.intro h1 {
 		margin: 1.5rem 0 2rem;
-		/* The name is about 12.8em wide, so this keeps it on one line down to
-		   phone screens. */
-		font-size: clamp(1.5rem, 6.8vw, 4.75rem);
+		/* The name is about 12.8em wide, so this keeps it on one line from
+		   phone screens up to the 64rem page width. */
+		font-size: clamp(1.5rem, 6.8vw, 4.5rem);
 		line-height: 0.92;
 		letter-spacing: -0.025em;
 	}
@@ -99,7 +99,7 @@ const projects = (await getCollection('projects')).sort(
 
 	h2 {
 		margin: 0;
-		font-size: clamp(2rem, 4vw, 3rem);
+		font-size: clamp(1.5rem, 3vw, 2rem);
 	}
 
 	/* Short blue bar above each section heading. */
@@ -152,7 +152,7 @@ const projects = (await getCollection('projects')).sort(
 		padding-bottom: 0.75rem;
 		border-bottom: 1px solid var(--border-strong);
 		font-family: var(--font-display);
-		font-size: clamp(1.125rem, 3.5vw, 2.25rem);
+		font-size: clamp(1.125rem, 2.5vw, 1.5rem);
 		font-weight: 300;
 		line-height: 1.2;
 		text-decoration: none;
