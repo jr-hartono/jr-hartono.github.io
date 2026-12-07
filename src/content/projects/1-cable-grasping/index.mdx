@@ -1,0 +1,33 @@
+---
+title: Cable Grasping for a Dual-Arm Robot Cell
+summary: Object detection, segmentation and grasp pose generation integrated into the ROS 2 stack of a dual-arm Franka Panda cell, so that both arms can find and grasp a cable.
+start: 2025-11
+context: AI + Robotics Hackathon, Robotics Collective Aachen
+tags: [ROS 2, YOLO, SAM, GraspGen, MoveIt]
+cover: ./cover.jpg
+coverAlt: Two robot arms grasping a black cable laid across holders above the table
+---
+
+Built with a team of four at the AI + Robotics Hackathon, organized by Robotics Collective Aachen from 20 to 21 November 2025.
+
+<Media src="./grasp-front.mp4" caption="Both arms grasping and lifting the cable." />
+
+## How it works
+
+A RealSense depth camera mounted on the ceiling of the cell looks down at the table. From its colour image, YOLO puts a bounding box around the cable, and SAM uses the box to segment the cable pixel by pixel.
+
+<Media
+	src="./detection.png"
+	alt="Top view of the table with the cable marked in red inside a purple box labelled cable"
+	caption="The cable as seen from the ceiling camera, with the bounding box and the segmentation mask."
+/>
+
+The segmentation mask is combined with the camera's point cloud to keep only the points of the cable. From these points, NVIDIA GraspGen generates candidate grasp poses for the gripper. The grasp poses then go to MoveIt Task Constructor, which plans the motion of each arm through a few waypoints to the grasp.
+
+## Setup
+
+- **Robots:** two Franka Panda arms
+- **Camera:** Intel RealSense depth camera on the ceiling
+- **Software:** [YOLOv11](https://docs.ultralytics.com/models/yolo11/), [SAM 2](https://github.com/facebookresearch/sam2), [NVIDIA GraspGen](https://github.com/NVlabs/GraspGen), [MoveIt](https://moveit.ai/) in ROS 2
+
+<Media src="./grasp-side.mp4" caption="The same task seen from the side of the cell." />
