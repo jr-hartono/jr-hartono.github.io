@@ -1,0 +1,200 @@
+---
+interface Props {
+	label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<div class="carousel" data-carousel>
+	<div class="header">
+		<slot name="heading" />
+		<div class="controls">
+			<button class="button" type="button" data-prev aria-label="Previous projects">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+			</button>
+			<button class="button" type="button" data-next aria-label="Next projects">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
+			</button>
+		</div>
+	</div>
+	<ul class="track" role="region" aria-label={label} tabindex="0">
+		<slot />
+	</ul>
+</div>
+
+<script>
+	const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+	for (const carousel of document.querySelectorAll<HTMLElement>('[data-carousel]')) {
+		const track = carousel.querySelector<HTMLElement>('.track')!;
+		const controls = carousel.querySelector<HTMLElement>('.controls')!;
+		const prev = carousel.querySelector<HTMLButtonElement>('[data-prev]')!;
+		const next = carousel.querySelector<HTMLButtonElement>('[data-next]')!;
+
+		const maxScroll = () => track.scrollWidth - track.clientWidth;
+
+		const cardStep = () => {
+			const slide = track.firstElementChild as HTMLElement | null;
+			const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+			return slide ? slide.offsetWidth + gap : track.clientWidth;
+		};
+
+		const scrollByCards = (cards: number) => {
+			track.scrollBy({
+				left: cards * cardStep(),
+				behavior: reduceMotion.matches ? 'auto' : 'smooth',
+			});
+		};
+
+		// Buttons move one screen of whole cards.
+		const scrollPage = (direction: 1 | -1) => {
+			const step = cardStep();
+			const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+			scrollByCards(direction * Math.max(1, Math.floor((track.clientWidth + gap) / step)));
+		};
+
+		const update = () => {
+			const max = maxScroll();
+			controls.hidden = max <= 1;
+			prev.disabled = track.scrollLeft <= 1;
+			next.disabled = track.scrollLeft >= max - 1;
+		};
+
+		// A vertical mouse wheel moves the carousel one card per notch. While a
+		// scroll animation is running, the next notch moves on from the card being
+		// scrolled to, so fast wheel turns move several cards. At either end, the
+		// wheel scrolls the page as usual. Horizontal trackpad swipes are left to
+		// the browser.
+		const WHEEL_STEP = 40; // pixels of wheel movement per card
+		let targetIndex: number | null = null;
+		let wheelDelta = 0;
+		let wheelIdle: ReturnType<typeof setTimeout> | undefined;
+
+		const lastIndex = () => Math.ceil((maxScroll() - 1) / cardStep());
+
+		track.addEventListener(
+			'wheel',
+			(event) => {
+				if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+				// Firefox may report lines or pages instead of pixels.
+				const unit = [1, 40, track.clientHeight][event.deltaMode] ?? 1;
+				const delta = event.deltaY * unit;
+				const direction = delta > 0 ? 1 : -1;
+				const index = targetIndex ?? Math.round(track.scrollLeft / cardStep());
+
+				if ((direction > 0 && index >= lastIndex()) || (direction < 0 && index <= 0)) {
+					wheelDelta = 0;
+					return;
+				}
+
+				event.preventDefault();
+				clearTimeout(wheelIdle);
+				wheelIdle = setTimeout(() => {
+					targetIndex = null;
+					wheelDelta = 0;
+				}, 400);
+
+				wheelDelta += delta;
+				if (Math.abs(wheelDelta) < WHEEL_STEP) return;
+				wheelDelta = 0;
+
+				targetIndex = Math.min(Math.max(index + direction, 0), lastIndex());
+				track.scrollTo({
+					left: Math.min(targetIndex * cardStep(), maxScroll()),
+					behavior: reduceMotion.matches ? 'auto' : 'smooth',
+				});
+			},
+			{ passive: false },
+		);
+
+		prev.addEventListener('click', () => {
+			targetIndex = null;
+			scrollPage(-1);
+		});
+		next.addEventListener('click', () => {
+			targetIndex = null;
+			scrollPage(1);
+		});
+		track.addEventListener('scroll', update, { passive: true });
+		new ResizeObserver(update).observe(track);
+		update();
+	}
+</script>
+
+<style>
+	.header {
+		display: flex;
+		align-items: end;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: 2.25rem;
+	}
+
+	.controls {
+		display: flex;
+		gap: 0.5rem;
+	}
+
+	.controls[hidden] {
+		display: none;
+	}
+
+	.button {
+		padding: 0;
+	}
+
+	svg {
+		width: 1.125rem;
+		height: 1.125rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.5;
+		stroke-linecap: square;
+	}
+
+	/* Cards are sized so a whole number of them fits: 3 on desktop, 2 on
+	   tablets, and 1 on phones with the edge of the next one showing. */
+	.track {
+		--per-view: 3;
+		--gap: 1.5rem;
+		display: grid;
+		grid-auto-columns: calc((100% - (var(--per-view) - 1) * var(--gap)) / var(--per-view));
+		grid-auto-flow: column;
+		gap: var(--gap);
+		margin: 0;
+		/* Room for the focus outline, which would otherwise be clipped. */
+		padding: 4px;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-padding-inline: 4px;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+		list-style: none;
+	}
+
+	.track::-webkit-scrollbar {
+		display: none;
+	}
+
+	.track:focus-visible {
+		outline: 1px solid var(--accent);
+		outline-offset: 0;
+	}
+
+	.track > :global(li) {
+		scroll-snap-align: start;
+	}
+
+	@media (max-width: 56rem) {
+		.track {
+			--per-view: 2;
+		}
+	}
+
+	@media (max-width: 36rem) {
+		.track {
+			--per-view: 1.15;
+		}
+	}
+</style>

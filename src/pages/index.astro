@@ -1,16 +1,180 @@
 ---
+import { getCollection } from 'astro:content';
+import Icon from '../components/Icon.astro';
+import ProfileLinks from '../components/ProfileLinks.astro';
+import Carousel from '../components/Carousel.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Timeline from '../components/Timeline.astro';
+import { education, experience } from '../data/cv';
+import { parseProjectFileName } from '../lib/projects';
+import Base from '../layouts/Base.astro';
+
+// Highest order prefix in the file name first, e.g. 10-master-thesis.md
+const order = (filePath = '') => parseProjectFileName(filePath).order;
+const email = 'justinus.riandy.hartono@gmail.com';
+
+const projects = (await getCollection('projects')).sort(
+	(a, b) => order(b.filePath) - order(a.filePath),
+);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Base>
+	<section class="intro">
+		<p class="label accent">Robotics Engineer · Aachen, Germany</p>
+		<h1>Justinus Riandy Hartono</h1>
+		<p class="lead muted prose">
+			M.Sc. Automation Engineering at RWTH Aachen. I work on robot manipulation,
+			calibration, and perception with ROS 2.
+		</p>
+		<ProfileLinks />
+	</section>
+
+	<section id="projects" class="reveal">
+		<Carousel label="Projects">
+			<h2 slot="heading">Projects</h2>
+			{
+				projects.map((project, i) => (
+					<li>
+						<ProjectCard project={project} index={i + 1} />
+					</li>
+				))
+			}
+		</Carousel>
+	</section>
+
+	<div class="cv">
+		<section id="experience">
+			<h2>Experience</h2>
+			<Timeline entries={experience} />
+		</section>
+		<section id="education">
+			<h2>Education</h2>
+			<Timeline entries={education} />
+		</section>
+	</div>
+
+	<section id="contact" class="contact reveal">
+		<div>
+			<h2>Contact</h2>
+			<p class="muted prose">Feel free to reach out by email or on LinkedIn.</p>
+			<a class="email" href={`mailto:${email}`}>
+				<Icon name="email" />
+				<span>{email}</span>
+			</a>
+		</div>
+		<ProfileLinks detailed />
+	</section>
+</Base>
+
+<style>
+	.intro {
+		padding: 5rem 0 4.5rem;
+	}
+
+	.intro h1 {
+		margin: 1.5rem 0 2rem;
+		/* The name is about 12.8em wide, so this keeps it on one line down to
+		   phone screens. */
+		font-size: clamp(1.5rem, 6.8vw, 4.75rem);
+		line-height: 0.92;
+		letter-spacing: -0.025em;
+	}
+
+	.label.accent {
+		color: var(--accent);
+	}
+
+	.lead {
+		margin: 0;
+		font-size: 1.125rem;
+	}
+
+	.lead + :global(.links) {
+		margin-top: 2.75rem;
+	}
+
+	.label {
+		margin: 0;
+	}
+
+	h2 {
+		margin: 0;
+		font-size: clamp(2rem, 4vw, 3rem);
+	}
+
+	/* Short blue bar above each section heading. */
+	h2::before {
+		content: '';
+		display: block;
+		width: 2.5rem;
+		height: 3px;
+		margin-bottom: 1.25rem;
+		background: var(--accent);
+	}
+
+	.cv {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+		gap: 4rem 5rem;
+		margin-top: 6rem;
+	}
+
+	.cv h2 {
+		margin-bottom: 2.25rem;
+	}
+
+	/* Text and email on the left, stacked profile buttons on the right. */
+	.contact {
+		display: grid;
+		grid-template-columns: 1fr minmax(19rem, 21rem);
+		align-items: end;
+		gap: 2.5rem 5rem;
+		margin-top: 6.5rem;
+	}
+
+	@media (max-width: 48rem) {
+		.contact {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.contact p {
+		margin: 1.75rem 0 0;
+	}
+
+	/* Email shown large, underlined, as the main way to get in touch. */
+	.email {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.75em;
+		max-width: 100%;
+		margin: 2.5rem 0;
+		padding-bottom: 0.75rem;
+		border-bottom: 1px solid var(--border-strong);
+		font-family: var(--font-display);
+		font-size: clamp(1.125rem, 3.5vw, 2.25rem);
+		font-weight: 300;
+		line-height: 1.2;
+		text-decoration: none;
+		overflow-wrap: anywhere;
+		transition:
+			border-color 0.2s,
+			color 0.2s;
+	}
+
+	.email:hover {
+		border-color: var(--accent);
+	}
+
+	.email :global(svg) {
+		flex: none;
+		width: 0.8em;
+		height: 0.8em;
+		color: var(--accent);
+	}
+
+	/* Line the bottom of the buttons up with the email's underline. */
+	.contact :global(.links) {
+		margin-bottom: 2.5rem;
+	}
+</style>

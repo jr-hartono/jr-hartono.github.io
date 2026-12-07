@@ -1,0 +1,116 @@
+---
+import type { CvEntry } from '../data/cv';
+
+interface Props {
+	entries: CvEntry[];
+}
+
+const { entries } = Astro.props;
+---
+
+<ol>
+	{
+		entries.map((entry) => (
+			<li class="reveal">
+				<p class="title">{entry.title}</p>
+				<p class="label">{entry.dates}</p>
+				<p class="org muted">{entry.org}</p>
+			</li>
+		))
+	}
+</ol>
+
+<style>
+	/* Room on the left for the vertical line with a dot per entry. */
+	ol {
+		--dot: 9px;
+		--line: 1px;
+		--rail: 2rem;
+		margin: 0;
+		padding: 0 0 0 var(--rail);
+		list-style: none;
+	}
+
+	li:first-child {
+		border-top: 1px solid var(--border);
+	}
+
+	/* Title with the dates on the right of the same line, organization below. */
+	li {
+		--dot-y: calc(1.75rem + 1.5625rem / 2);
+		position: relative;
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: start;
+		column-gap: 1.5rem;
+		padding: 1.75rem 0;
+		border-bottom: 1px solid var(--border);
+	}
+
+	/* Line segment through this entry. It runs just past the top border of the
+	   first entry and the bottom border of the last. */
+	li::before {
+		--overhang: 0.5rem;
+		content: '';
+		position: absolute;
+		top: 0;
+		bottom: -1px;
+		left: calc(var(--rail) / -2 - var(--line) / 2);
+		width: var(--line);
+		background: var(--border-strong);
+	}
+
+	li:first-child::before {
+		top: calc(-1 * var(--overhang));
+	}
+
+	li:last-child::before {
+		bottom: calc(-1 * var(--overhang));
+	}
+
+	/* Square dot level with the middle of the title's first line. */
+	li::after {
+		content: '';
+		position: absolute;
+		top: calc(var(--dot-y) - var(--dot) / 2);
+		left: calc(var(--rail) / -2 - var(--dot) / 2);
+		width: var(--dot);
+		height: var(--dot);
+		background: var(--accent);
+	}
+
+	p {
+		margin: 0;
+	}
+
+	.label {
+		color: var(--accent);
+		text-align: right;
+		white-space: nowrap;
+	}
+
+	.title {
+		font-family: var(--font-display);
+		font-size: 1.25rem;
+		font-weight: 400;
+		line-height: 1.25;
+	}
+
+	.org {
+		grid-column: 1 / -1;
+		margin-top: 0.5rem;
+		font-size: 0.9375rem;
+	}
+
+	/* On narrow screens, the dates go under the title instead. */
+	@media (max-width: 30rem) {
+		li {
+			grid-template-columns: 1fr;
+		}
+
+		.label {
+			margin-top: 0.25rem;
+			text-align: left;
+		}
+	}
+</style>
