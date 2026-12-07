@@ -13,7 +13,7 @@ import Base from '../layouts/Base.astro';
 const order = (filePath = '') => parseProjectPath(filePath).order;
 const email = 'justinus.riandy.hartono@gmail.com';
 
-const projects = (await getCollection('projects')).sort(
+const projects = (await getCollection('projects', ({ data }) => !data.hidden)).sort(
 	(a, b) => order(b.filePath) - order(a.filePath),
 );
 ---

@@ -30,6 +30,8 @@ const projects = defineCollection({
 				// Image in the project's folder, e.g. ./cover.jpg
 				cover: image().optional(),
 				coverAlt: z.string().optional(),
+				// Leave the project off the site: no card and no page
+				hidden: z.boolean().default(false),
 			})
 			.refine(({ start, end }) => !(end instanceof Date) || end >= start, {
 				message: '"end" must not be before "start"',

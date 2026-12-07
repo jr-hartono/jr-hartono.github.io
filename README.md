@@ -43,6 +43,7 @@ repo: https://github.com/jr-hartono/ctrl_weld      # optional
 tags: [ROS 2, Point Clouds]
 cover: ./cover.jpg       # optional, in the project's folder
 coverAlt: Robot arm welding a rebar cage
+hidden: true             # optional: leave off the site, e.g. while drafting
 ---
 ```
 

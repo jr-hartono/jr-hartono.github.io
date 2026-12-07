@@ -6,7 +6,7 @@ import Media from '../../components/Media.astro';
 import { formatDates } from '../../lib/format';
 
 export async function getStaticPaths() {
-	const projects = await getCollection('projects');
+	const projects = await getCollection('projects', ({ data }) => !data.hidden);
 	return projects.map((project) => ({
 		params: { id: project.id },
 		props: { project },
