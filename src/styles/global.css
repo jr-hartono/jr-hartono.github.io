@@ -180,7 +180,7 @@ body {
 	--grid-line: 20%;
 	--grid-size: 40px;
 	--grid-fade: 20%;
-	--panel-opacity: 50%;
+	--panel-opacity: 70%;
 	position: relative;
 	isolation: isolate;
 }
