@@ -15,10 +15,19 @@ npm run build    # static site in dist/
 
 ## Add a project
 
-Add a Markdown file to `src/content/projects/`, named `<order>-<id>.md`:
+Each project is a folder in `src/content/projects/`, named `<order>-<id>`, with
+the text in `index.md` and its photos next to it:
+
+```text
+src/content/projects/
+└── 3-ctrl-weld/
+    ├── index.md
+    ├── cover.jpg
+    └── pipeline.png
+```
 
 - `order` sets the position on the home page: the highest number comes first.
-- `id` becomes the page address, e.g. `10-master-thesis.md` is served at
+- `id` becomes the page address, e.g. `10-master-thesis/` is served at
   `/projects/master-thesis/`.
 
 The front matter fields are defined in `src/content.config.ts`:
@@ -32,12 +41,14 @@ end: 2026-12              # optional: month it ended, or "present"
 context: Construction Robotics Hackathon, CTRL e.V. # optional
 repo: https://github.com/jr-hartono/ctrl_weld      # optional
 tags: [ROS 2, Point Clouds]
-cover: ./images/ctrl-weld.jpg   # optional, relative to the Markdown file
+cover: ./cover.jpg       # optional, in the project's folder
 coverAlt: Robot arm welding a rebar cage
 ---
 ```
 
-The cover image is also used as the page's link preview image.
+The cover image is also used as the page's link preview image. Photos in the
+text use Markdown, e.g. `![Point cloud matched to the CAD model](./pipeline.png)`,
+and Astro resizes and compresses them during the build.
 
 ## Edit the rest
 

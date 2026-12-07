@@ -1,15 +1,17 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { parseProjectFileName } from './lib/projects';
+import { parseProjectPath } from './lib/projects';
 
 const projects = defineCollection({
-	// Files are named <order>-<id>.md, e.g. 10-master-thesis.md. The order prefix
-	// is dropped from the id, so the page is served at /projects/master-thesis/.
+	// One folder per project, named <order>-<id>, with the text in index.md and
+	// the photos and videos next to it, e.g. 10-master-thesis/index.md. The order
+	// prefix is dropped from the id, so the page is served at
+	// /projects/master-thesis/.
 	loader: glob({
 		base: './src/content/projects',
-		pattern: '**/*.{md,mdx}',
-		generateId: ({ entry }) => parseProjectFileName(entry).id,
+		pattern: '*/index.{md,mdx}',
+		generateId: ({ entry }) => parseProjectPath(entry).id,
 	}),
 	schema: ({ image }) =>
 		z
@@ -25,7 +27,7 @@ const projects = defineCollection({
 				context: z.string().optional(),
 				repo: z.url().optional(),
 				tags: z.array(z.string()).default([]),
-				// Path relative to the Markdown file, e.g. ./images/leap-teleop.jpg
+				// Image in the project's folder, e.g. ./cover.jpg
 				cover: image().optional(),
 				coverAlt: z.string().optional(),
 			})

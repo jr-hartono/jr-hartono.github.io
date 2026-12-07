@@ -6,11 +6,11 @@ import Carousel from '../components/Carousel.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Timeline from '../components/Timeline.astro';
 import { education, experience } from '../data/cv';
-import { parseProjectFileName } from '../lib/projects';
+import { parseProjectPath } from '../lib/projects';
 import Base from '../layouts/Base.astro';
 
-// Highest order prefix in the file name first, e.g. 10-master-thesis.md
-const order = (filePath = '') => parseProjectFileName(filePath).order;
+// Highest order prefix in the folder name first, e.g. 10-master-thesis
+const order = (filePath = '') => parseProjectPath(filePath).order;
 const email = 'justinus.riandy.hartono@gmail.com';
 
 const projects = (await getCollection('projects')).sort(

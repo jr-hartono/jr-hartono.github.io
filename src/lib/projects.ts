@@ -1,10 +1,14 @@
-/** Splits a project file name like `10-master-thesis.md` into its order and id. */
-export function parseProjectFileName(path: string) {
-	const fileName = path.split('/').pop() ?? path;
-	const match = fileName.match(/^(\d+)-(.+)\.mdx?$/);
-	if (!match) {
+/**
+ * Splits a project path like `10-master-thesis/index.md` into its order and id,
+ * from the name of the project's folder.
+ */
+export function parseProjectPath(path: string) {
+	const [folder, fileName] = path.split('/').slice(-2);
+	const match = folder?.match(/^(\d+)-(.+)$/);
+	if (!match || !/^index\.mdx?$/.test(fileName ?? '')) {
 		throw new Error(
-			`Project file "${path}" must be named <order>-<id>.md, e.g. 10-master-thesis.md`,
+			`Project "${path}" must be a folder named <order>-<id> with an index.md, ` +
+				'e.g. 10-master-thesis/index.md',
 		);
 	}
 	return { order: Number(match[1]), id: match[2] };
