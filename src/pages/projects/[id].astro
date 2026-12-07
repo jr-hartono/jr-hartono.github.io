@@ -1,6 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { formatDates } from '../../lib/format';
 
@@ -15,9 +15,11 @@ export async function getStaticPaths() {
 const { project } = Astro.props;
 const { title, summary, context, tags, repo, cover, coverAlt } = project.data;
 const { Content } = await render(project);
+// Link preview image: the cover if there is one, otherwise the site default.
+const preview = cover && (await getImage({ src: cover, width: 1200, format: 'jpg' })).src;
 ---
 
-<Base title={title}>
+<Base title={title} description={summary} image={preview || undefined}>
 	<article>
 		<header>
 			<a class="back label" href="/">← All projects</a>

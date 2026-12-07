@@ -5,20 +5,44 @@ import '../styles/global.css';
 
 interface Props {
 	title?: string;
+	/** One or two sentences for search results and link previews. */
+	description?: string;
+	/** Link preview image, as an absolute or site-relative URL. */
+	image?: string;
 }
 
 const siteName = 'Justinus Riandy Hartono';
-const { title } = Astro.props;
+const {
+	title,
+	description = 'Robotics engineer in Aachen, Germany. Projects in robot manipulation, calibration and perception with ROS 2.',
+	image = '/og.png',
+} = Astro.props;
+const pageTitle = title ? `${title} | ${siteName}` : siteName;
+const url = new URL(Astro.url.pathname, Astro.site);
+const imageUrl = new URL(image, Astro.site);
 ---
 
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
 		<meta name="viewport" content="width=device-width" />
+		<title>{pageTitle}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={url} />
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<meta name="theme-color" content="#fbfbfb" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#090909" media="(prefers-color-scheme: dark)" />
+		<!-- Link previews on LinkedIn, in chat apps and elsewhere. -->
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content={siteName} />
+		<meta property="og:title" content={pageTitle} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={url} />
+		<meta property="og:image" content={imageUrl} />
+		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="generator" content={Astro.generator} />
-		<title>{title ? `${title} | ${siteName}` : siteName}</title>
 		<!-- Apply the saved theme before the page paints, to avoid a flash. -->
 		<script is:inline>
 			try {
