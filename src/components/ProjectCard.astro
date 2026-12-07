@@ -1,34 +1,53 @@
 ---
+// A project on the home page: a bordered card with the cover image on top,
+// darkened toward its lower edge, and the dates, title and summary on a solid
+// bar below it.
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
+import { formatDates } from '../lib/format';
 
 interface Props {
 	project: CollectionEntry<'projects'>;
-	index: number;
 }
 
-const { project, index } = Astro.props;
-const { title, cover } = project.data;
+const { project } = Astro.props;
+const { title, summary, context, cover } = project.data;
 ---
 
 <article class="card">
-	{
-		cover ? (
-			<Image src={cover} alt="" widths={[480, 960]} sizes="(max-width: 36rem) 85vw, (max-width: 56rem) 50vw, 19rem" />
-		) : (
-			<div class="placeholder" aria-hidden="true" />
-		)
-	}
-	<span class="index label">{String(index).padStart(2, '0')}</span>
-	<h3><a href={`/projects/${project.id}/`}>{title}</a></h3>
+	<div class="visual">
+		{
+			cover ? (
+				<Image
+					src={cover}
+					alt=""
+					widths={[960, 1920]}
+					sizes="(max-width: 36rem) 90vw, 64rem"
+				/>
+			) : (
+				<div class="placeholder" aria-hidden="true" />
+			)
+		}
+		<div class="fade" aria-hidden="true"></div>
+	</div>
+	<div class="bar">
+		<p class="label meta">
+			{formatDates(project.data)}{context && ` · ${context}`}
+		</p>
+		<h3><a href={`/projects/${project.id}/`}>{title}</a></h3>
+		<div class="summary">
+			<p class="muted">{summary}</p>
+			<span class="arrow" aria-hidden="true">→</span>
+		</div>
+	</div>
 </article>
 
 <style>
-	/* Image, number and title share one grid cell. */
 	.card {
 		position: relative;
-		display: grid;
-		aspect-ratio: 4 / 3;
+		display: flex;
+		flex-direction: column;
+		height: 100%;
 		overflow: hidden;
 		border: 1px solid var(--border);
 		background: var(--surface);
@@ -39,10 +58,20 @@ const { title, cover } = project.data;
 		border-color: var(--accent);
 	}
 
-	img,
-	.placeholder,
-	.index,
-	h3 {
+	/* Image and fade share one grid cell. */
+	.visual {
+		display: grid;
+		aspect-ratio: 16 / 9;
+		overflow: hidden;
+	}
+
+	@media (max-width: 36rem) {
+		.visual {
+			aspect-ratio: 4 / 3;
+		}
+	}
+
+	.visual > * {
 		grid-area: 1 / 1;
 	}
 
@@ -56,7 +85,7 @@ const { title, cover } = project.data;
 	}
 
 	.card:hover :is(img, .placeholder) {
-		transform: scale(1.05);
+		transform: scale(1.04);
 	}
 
 	/* Shown when a project has no image yet. */
@@ -68,31 +97,42 @@ const { title, cover } = project.data;
 		background-size: 14px 14px;
 	}
 
-	.index {
-		z-index: 1;
-		align-self: start;
-		justify-self: start;
-		margin: 0.875rem 1rem;
-		color: rgb(255 255 255 / 0.85);
-		text-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
-	}
-
-	/* Title on a black gradient rising from the bottom edge. */
-	h3 {
+	/* Black fade rising from the bottom of the image. */
+	.fade {
 		z-index: 1;
 		align-self: end;
+		height: 60%;
+		background: linear-gradient(
+			to top,
+			rgb(0 0 0 / 0.95),
+			rgb(0 0 0 / 0.8) 30%,
+			transparent
+		);
+	}
+
+	/* Dates, title, and the summary with the arrow beside it. */
+	.bar {
+		flex: 1;
+		padding: 1.5rem 1.75rem 1.75rem;
+		border-top: 1px solid var(--border);
+	}
+
+	.meta {
 		margin: 0;
-		padding: 4rem 1.25rem 1.125rem;
-		background: linear-gradient(to top, rgb(0 0 0 / 0.85), rgb(0 0 0 / 0.45) 55%, transparent);
-		font-size: 1.25rem;
-		font-weight: 400;
-		line-height: 1.25;
-		letter-spacing: normal;
+		color: var(--accent);
+	}
+
+	h3 {
+		margin: 0.75rem 0 0;
+		font-size: clamp(1.375rem, 2.6vw, 1.875rem);
+		font-weight: 300;
+		line-height: 1.15;
+		letter-spacing: -0.015em;
 		text-transform: none;
 	}
 
 	h3 a {
-		color: #fff;
+		color: inherit;
 		text-decoration: none;
 	}
 
@@ -101,6 +141,7 @@ const { title, cover } = project.data;
 		content: '';
 		position: absolute;
 		inset: 0;
+		z-index: 2;
 	}
 
 	h3 a:focus-visible {
@@ -109,12 +150,55 @@ const { title, cover } = project.data;
 
 	.card:has(h3 a:focus-visible) {
 		outline: 1px solid var(--accent);
-		outline-offset: 3px;
+		outline-offset: -1px;
+	}
+
+	.summary {
+		display: flex;
+		align-items: end;
+		justify-content: space-between;
+		gap: 2rem;
+		margin-top: 0.875rem;
+	}
+
+	.summary p {
+		max-width: 40rem;
+		margin: 0;
+	}
+
+	/* Moves a little on hover. */
+	.arrow {
+		flex: none;
+		font-size: 1.75rem;
+		line-height: 1;
+		transition: translate 0.3s var(--ease);
+	}
+
+	.card:hover .arrow {
+		translate: 0.375rem 0;
+	}
+
+	@media (max-width: 36rem) {
+		.bar {
+			padding: 1.25rem;
+		}
+
+		/* Arrow below the summary, on the right, instead of beside it. */
+		.summary {
+			flex-direction: column;
+			align-items: start;
+			gap: 1rem;
+		}
+
+		.arrow {
+			align-self: end;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
 		img,
-		.placeholder {
+		.placeholder,
+		.arrow {
 			transition: none;
 		}
 	}

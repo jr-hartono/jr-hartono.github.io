@@ -30,12 +30,12 @@ const projects = (await getCollection('projects', ({ data }) => !data.hidden)).s
 	</section>
 
 	<section id="projects" class="reveal">
-		<Carousel label="Projects">
+		<Carousel label="Projects" wide>
 			<h2 slot="heading">Projects</h2>
 			{
-				projects.map((project, i) => (
+				projects.map((project) => (
 					<li>
-						<ProjectCard project={project} index={i + 1} />
+						<ProjectCard project={project} />
 					</li>
 				))
 			}
