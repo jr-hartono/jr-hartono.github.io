@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Original, full-size media kept next to the web versions, e.g. demo.orig.mp4
+*.orig.*

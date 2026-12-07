@@ -1,0 +1,120 @@
+---
+// A photo or video with an optional caption, for project pages (.mdx). It is
+// available there without an import, and `src` is a file in the project's folder:
+//
+//   <Media src="./demo.mp4" caption="The arm grasping a bottle." />
+//   <Media src="./photo.jpg" alt="The hackathon venue" caption="..." />
+//
+// Videos play automatically, muted and on a loop, like an animated image, with
+// controls to pause or scrub. They pause while scrolled out of view. Visitors
+// whose system asks for reduced motion get the first frame and a play button.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+	/** A file in the project's folder, e.g. ./demo.mp4, or an imported image. */
+	src: ImageMetadata | string;
+	/** Description of the image for screen readers. Videos use the caption. */
+	alt?: string;
+	caption?: string;
+}
+
+// Every photo and video in the project folders, by path, e.g.
+// /src/content/projects/3-ctrl-weld/demo.mp4. Only the ones used get built.
+const images = import.meta.glob<ImageMetadata>(
+	'/src/content/projects/*/*.{jpg,jpeg,png,webp,avif}',
+	{ import: 'default' },
+);
+const videos = import.meta.glob<string>('/src/content/projects/*/*.{mp4,webm}', {
+	query: '?url',
+	import: 'default',
+});
+
+const { src: given, alt = '', caption } = Astro.props;
+
+// Set by the project page: the folder of the project being rendered.
+const { projectDir } = Astro.locals;
+
+let src: ImageMetadata | string = given;
+if (typeof given === 'string') {
+	if (!projectDir) throw new Error(`<Media src="${given}">: no project folder to look in`);
+	const path = `/${projectDir}/${given.replace(/^\.\//, '')}`;
+	const load = images[path] ?? videos[path];
+	if (!load) throw new Error(`<Media src="${given}">: no such file ${path}`);
+	src = await load();
+}
+const isVideo = typeof src === 'string';
+---
+
+<figure class="media">
+	{
+		isVideo ? (
+			<video
+				src={src}
+				muted
+				loop
+				playsinline
+				controls
+				preload="metadata"
+				aria-label={caption}
+			/>
+		) : (
+			<Image src={src} alt={alt} widths={[768, 1536]} sizes="(max-width: 48rem) 100vw, 48rem" />
+		)
+	}
+	{caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script>
+	// Play videos while they are in view, and pause them when they are not,
+	// unless the visitor paused them. Nothing plays by itself with reduced motion.
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const paused = new WeakSet<HTMLVideoElement>();
+	const observer = new IntersectionObserver(
+		(entries) => {
+			for (const { target, isIntersecting } of entries) {
+				const video = target as HTMLVideoElement;
+				if (isIntersecting) {
+					if (!paused.has(video)) video.play().catch(() => {});
+				} else if (!video.paused) {
+					video.dataset.autoPause = '';
+					video.pause();
+				}
+			}
+		},
+		{ threshold: 0.25 },
+	);
+	for (const video of document.querySelectorAll<HTMLVideoElement>('.media video')) {
+		if (reduced) continue;
+		video.preload = 'auto';
+		observer.observe(video);
+		// Remember pauses made with the controls, not by scrolling away.
+		video.addEventListener('pause', () => {
+			if ('autoPause' in video.dataset) delete video.dataset.autoPause;
+			else paused.add(video);
+		});
+		video.addEventListener('play', () => paused.delete(video));
+	}
+</script>
+
+<style>
+	.media {
+		margin: 2.5rem 0;
+	}
+
+	.media :global(img),
+	video {
+		display: block;
+		width: 100%;
+		height: auto;
+		border: 1px solid var(--border);
+		background: var(--surface);
+	}
+
+	figcaption {
+		margin-top: 0.75rem;
+		color: var(--muted);
+		font-size: 0.875rem;
+		line-height: 1.5;
+	}
+</style>

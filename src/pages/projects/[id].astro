@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import { Image, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
+import Media from '../../components/Media.astro';
 import { formatDates } from '../../lib/format';
 
 export async function getStaticPaths() {
@@ -15,6 +16,8 @@ export async function getStaticPaths() {
 const { project } = Astro.props;
 const { title, summary, context, tags, repo, cover, coverAlt } = project.data;
 const { Content } = await render(project);
+// Lets <Media src="./demo.mp4"> in the page find files in the project's folder.
+Astro.locals.projectDir = project.filePath?.replace(/\/[^/]+$/, '');
 // Link preview image: the cover if there is one, otherwise the site default.
 const preview = cover && (await getImage({ src: cover, width: 1200, format: 'jpg' })).src;
 ---
@@ -51,7 +54,7 @@ const preview = cover && (await getImage({ src: cover, width: 1200, format: 'jpg
 			)
 		}
 		<div class="content prose reveal">
-			<Content />
+			<Content components={{ Media }} />
 		</div>
 		{
 			repo && (
@@ -109,6 +112,13 @@ const preview = cover && (await getImage({ src: cover, width: 1200, format: 'jpg
 
 	.content {
 		margin-top: 3rem;
+	}
+
+	.content :global(h2) {
+		margin: 3rem 0 1rem;
+		font-size: 1.5rem;
+		font-weight: 400;
+		line-height: 1.2;
 	}
 
 	.content :global(a) {
