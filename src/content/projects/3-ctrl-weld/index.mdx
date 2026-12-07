@@ -1,0 +1,58 @@
+---
+title: Rebar Cage Welding Robot
+summary: A robot that welds the crossings of a rebar cage, using a wrist-mounted depth camera to locate the cage against its CAD model and correct each welding pose from a close-up.
+start: 2026-11
+context: Construction Robotics Hackathon, CTRL e.V.
+repo: https://github.com/jr-hartono/ctrl_weld
+tags: [ROS 2, Point Clouds, Hand-Eye Calibration, Motion Planning, Docker]
+cover: ./team.jpg
+coverAlt: The five team members holding the Cleanest Code winner sign behind the rebar cage, next to the ABB robot arm
+---
+
+Built with a team of five at the Construction Robotics Hackathon, organized by the Construction Technology and Robotics Laboratory (CTRL e.V.) in Aachen from 27 to 29 November 2026. Our team won the Cleanest Code prize, sponsored by OpenAI.
+
+## The challenge
+
+Precast concrete elements are reinforced with rebar cages. Today, workers tie each bar crossing by hand with wire. In the challenge "Weld the Cage" by nesseler, a robot should weld the crossings instead.
+
+Each cage is designed individually, and the bars are placed by hand, so the real cage is never exactly like its plan. The robot can use the CAD model only as a first guess and must find the crossings with a camera.
+
+<Media
+	src="./weld.mp4"
+	caption="The robot moving the torch to the rebar cage crossings."
+/>
+
+## How it works
+
+A depth camera is mounted on the robot's wrist. To turn what the camera sees into positions for the robot, we first needed the exact pose of the camera on the robot's flange. We obtained it with a hand-eye calibration: the robot looks at a fixed checkerboard from many poses, and the transformation is computed from the robot poses and the checkerboard positions in the images.
+
+<Media
+	src="./calibration.jpg"
+	alt="Checkerboard on the rebar cage seen from the wrist camera, with its corners marked in color"
+	caption="One of the calibration views, with the checkerboard corners detected in the image."
+/>
+
+With the camera calibrated, the robot scans the cage from three poses and combines the depth images into one point cloud. It then fits the point cloud to the cage's CAD model to find where the cage is relative to the robot.
+
+<Media
+	src="./localize.mp4"
+	caption="Scanning the cage, shown in the digital twin next to the wrist camera image and its depth image."
+/>
+
+A cage can be too large for the robot to reach every crossing from one position. The robot can therefore be moved to another side of the cage. It scans again, finds the cage from its new position, and continues with the crossings it has not welded yet.
+
+In the operator web interface, we choose which crossings the robot welds. For each crossing, the program computes a welding pose with the torch tilted toward the bars, and plans a collision-free motion to it. Before welding, the robot takes a close-up image of the crossing and adjusts its pose based on the measured bars.
+
+<Media
+	src="./interface.png"
+	alt="The operator web interface with the digital twin, the wrist camera and depth images, and the grid of crossings with welded ones in green"
+	caption="The operator web interface: the digital twin and camera images on the left, the crossing plan on the right."
+/>
+
+<Media src="./closeup.mp4" caption="Close-up of the torch moving to the crossings." />
+
+## Setup
+
+- **Robot:** ABB GoFa CRB 15000 with a welding torch
+- **Camera:** Intel RealSense D405 on the wrist
+- **Software:** [ROS 2](https://docs.ros.org/en/jazzy/), [MoveIt](https://moveit.ai/), [OpenCV](https://opencv.org/), [Rerun](https://rerun.io/), [Docker](https://www.docker.com/)
