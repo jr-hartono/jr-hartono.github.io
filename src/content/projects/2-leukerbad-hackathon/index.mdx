@@ -14,15 +14,18 @@ Built with a team of six at the Leukerbad Robotics Hackathon, organized by the E
 
 A guest getting ready for the thermal baths simply tells the robot what they need, such as a towel or a water bottle. The robot then gathers each item and places it in a bin, ready to take along.
 
-<Media src="./grasp-bottle.mp4" caption="The arm placing a water bottle into the bin." />
+<Media
+  src="./grasp-bottle.mp4"
+  caption="The arm placing a water bottle into the bin."
+/>
 
 ## How it works
 
 A vision-language model (VLM) orchestrates the task. It interprets the request, checks that each item is on the table and calls an imitation learning policy to fetch it with the robot arm. While the arm moves, the VLM watches the cameras to monitor the progress, and retries if a grasp fails. We trained the policy on demonstrations recorded by teleoperating the arm with hand tracking using a Leap Motion Controller.
 
 <Media
-	src="./ui.mp4"
-	caption="The web UI, showing the live camera feed and the command interface."
+  src="./ui.mp4"
+  caption="The web UI, showing the live camera feed and the command interface."
 />
 
 Our first approach was classical motion planning. We calibrated the cameras to the robot so that the coordinates of each item can be determined, and then planned the motion to reach it with inverse kinematics. However, reliable grasps turned out to be hard to achieve this way, so we switched to imitation learning, where the policy learns both how to reach the item and how to grasp it directly from the demonstrations.
@@ -32,9 +35,9 @@ To record the demonstrations, we first tried VR controllers, but teleoperating w
 For testing, we also built a MuJoCo simulation environment of the robot cell. It let us try out the teleoperation and the motion planning before running anything on the robot.
 
 <Media
-	src="./sim.jpg"
-	alt="Simulated robot arm in the cell"
-	caption="The replica of the cell in MuJoCo."
+  src="./sim.jpg"
+  alt="Simulated robot arm in the cell"
+  caption="The replica of the cell in MuJoCo."
 />
 
 ## Setup
@@ -43,4 +46,8 @@ For testing, we also built a MuJoCo simulation environment of the robot cell. It
 - **Teleoperation:** Meta Quest 3 VR controller and Leap Motion Controller
 - **Software:** [LeRobot](https://github.com/huggingface/lerobot), [ACT](https://github.com/tonyzhaozh/act), [SmolVLA](https://huggingface.co/lerobot/smolvla_base), [MuJoCo](https://mujoco.org/)
 
-<Media src="./venue.jpg" alt="Teams working at tables in a large hall" caption="The hackathon venue in Leukerbad." />
+<Media
+  src="./venue.jpg"
+  alt="Teams working at tables in a large hall"
+  caption="The hackathon venue in Leukerbad."
+/>
