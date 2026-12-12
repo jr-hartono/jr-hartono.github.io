@@ -1,0 +1,44 @@
+---
+title: Hand Tracking Teleoperation for ROS 2
+summary: Teleoperating robot arms with grippers via hand tracking and pinch gestures, using a Leap Motion Controller.
+start: 2026-11
+end: present
+repo: https://github.com/jr-hartono/leap_teleop
+tags: [ROS 2, Teleoperation, Hand Tracking, MoveIt Servo, MuJoCo]
+cover: ./cover.jpg
+coverAlt: A UR5e arm in RViz with the tracked hand shown beside it, next to the operator's open hand with its skeleton drawn on the infrared camera image
+---
+
+A ROS 2 package for teleoperating robot arms with grippers through hand tracking and pinch gestures. It uses the stereo infrared cameras of a Leap Motion Controller to track the hand.
+
+The operator holds the engage key and moves their hand above the device, and the robot's end effector follows. Pinching the thumb and index finger closes the gripper. When the key is released, the arm stops.
+
+<Media
+	src="./demo-mock.mp4"
+	caption="The arm in RViz following the tracked hand."
+/>
+
+## Background
+
+At the [Leukerbad Robotics Hackathon](/projects/leukerbad-hackathon/), my team recorded demonstrations for imitation learning by teleoperating a robot arm. No leader arm was available for it, so we tried VR controllers and hand tracking with a Leap Motion Controller. Hand tracking turned out to be easier to use: the operator does not need to hold anything, and a pinch gesture maps naturally to closing a gripper.
+
+Leader arms need to be built specifically for each robot, and VR controllers are expensive. Hand tracking is a simpler and cheaper alternative, so I built this package to make it available for any robot arm in ROS 2.
+
+## How it works
+
+A driver node publishes the hand skeleton tracked by the Leap Motion Controller in ROS 2. While the engage key is held, the hand's relative motion is mapped to a target for the robot's end effector, with configurable filtering and scaling. A velocity command toward that target is sent to [MoveIt Servo](https://moveit.picknik.ai/main/doc/examples/realtime_servo/realtime_servo_tutorial.html), which handles the inverse kinematics and checks for singularities and collisions. At the same time, the distance between the thumb and index finger sets how far the gripper closes.
+
+When the key is released, or if the device loses track of the hand, the arm holds still until the key is pressed again. Because the mapping is relative, the operator can also release the key, move their hand back to a comfortable position and continue, like lifting a mouse off the table.
+
+The demos use a UR5e with a Robotiq 2F-85 gripper in a MuJoCo scene, so no real robot is needed to try it out. Since all the robot-specific details come from the MoveIt configuration, the package can be easily adapted to work with different robots and grippers too.
+
+<Media
+	src="./demo-mujoco.mp4"
+	caption="Picking up blocks and placing them in a tray in MuJoCo."
+/>
+
+## Setup
+
+- **Hand tracking:** Leap Motion Controller
+- **Robot:** Universal Robots UR5e with a Robotiq 2F-85 gripper, simulated in MuJoCo
+- **Software:** [ROS 2](https://docs.ros.org/en/jazzy/), [MoveIt Servo](https://moveit.picknik.ai/main/doc/examples/realtime_servo/realtime_servo_tutorial.html), [ros2_control](https://control.ros.org/), [MuJoCo](https://mujoco.org/), [RViz](https://github.com/ros2/rviz)
