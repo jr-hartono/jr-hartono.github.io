@@ -25,7 +25,7 @@ const links = [
 		links.map((link) => (
 			<li>
 				<a
-					class="button"
+					class="button plain"
 					href={link.href}
 					{...(link.icon === 'cv' && { target: '_blank', rel: 'noopener' })}
 				>
@@ -64,7 +64,6 @@ const links = [
 		width: 100%;
 		height: 3.25rem;
 		padding: 0 1.125rem;
-		font-size: 0.75rem;
 	}
 
 	.detailed :global(svg) {
@@ -75,8 +74,5 @@ const links = [
 	.handle {
 		margin-left: auto;
 		padding-left: 1.5rem;
-		opacity: 0.6;
-		letter-spacing: 0.05em;
-		text-transform: none;
 	}
 </style>

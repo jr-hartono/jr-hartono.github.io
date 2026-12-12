@@ -149,6 +149,23 @@ img {
 		background-color 0.2s;
 }
 
+/* Button with its text in the content font and normal case, for links named
+   after a site or file, e.g. GitHub or CV. */
+.button.plain {
+	font-family: var(--font-sans);
+	font-size: 0.9375rem;
+	letter-spacing: normal;
+	text-transform: none;
+}
+
+/* Detail after the label, e.g. a username or repository: dimmed and in
+   smaller monospace, as handles and paths are usually written. */
+.button.plain .handle {
+	font-family: var(--font-mono);
+	font-size: 0.8125rem;
+	opacity: 0.6;
+}
+
 .button:hover:not(:disabled) {
 	border-color: var(--accent);
 	color: var(--accent);
