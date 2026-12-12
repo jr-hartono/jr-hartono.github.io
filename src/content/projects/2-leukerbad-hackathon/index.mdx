@@ -1,9 +1,9 @@
 ---
-title: Robotic Thermal Bath Attendant
-summary: A robot assistant that fetches what a guest needs for a visit to the thermal baths, with a vision-language model planning the task and imitation learning policies controlling a ReBot B601 arm.
+title: Robotic Spa Attendant
+summary: A robot assistant that fetches what a guest needs for a visit to the spa, with a vision-language model planning the task and imitation learning policies controlling a ReBot B601 arm.
 start: 2026-11
 context: Leukerbad Robotics Hackathon, EIII Switzerland
-tags: [VLM, Imitation Learning, LeRobot, VR Teleoperation]
+tags: [VLM, Imitation Learning, LeRobot, Teleoperation]
 cover: ./cover.jpg
 coverAlt: Robot arm holding a water bottle above the table, next to the foam bin
 ---
@@ -18,7 +18,7 @@ A guest getting ready for the thermal baths simply tells the robot what they nee
 
 ## How it works
 
-A vision-language model (VLM) orchestrates the task. It interprets the request, checks that each item is on the table and calls an imitation learning policy to fetch it with the robot arm. While the arm moves, the VLM watches the cameras to monitor the progress, and retries if a grasp fails. We trained the policy on demonstrations recorded by teleoperating the arm with VR controllers.
+A vision-language model (VLM) orchestrates the task. It interprets the request, checks that each item is on the table and calls an imitation learning policy to fetch it with the robot arm. While the arm moves, the VLM watches the cameras to monitor the progress, and retries if a grasp fails. We trained the policy on demonstrations recorded by teleoperating the arm with hand tracking using a Leap Motion Controller.
 
 <Media
 	src="./ui.mp4"
@@ -26,6 +26,8 @@ A vision-language model (VLM) orchestrates the task. It interprets the request, 
 />
 
 Our first approach was classical motion planning. We calibrated the cameras to the robot so that the coordinates of each item can be determined, and then planned the motion to reach it with inverse kinematics. However, reliable grasps turned out to be hard to achieve this way, so we switched to imitation learning, where the policy learns both how to reach the item and how to grasp it directly from the demonstrations.
+
+To record the demonstrations, we first tried VR controllers, but teleoperating with hand tracking turned out to be easier and more natural. After the hackathon, I built this into a [ROS 2 package for hand tracking teleoperation](/projects/leap-teleop/).
 
 For testing, we also built a MuJoCo simulation environment of the robot cell. It let us try out the teleoperation and the motion planning before running anything on the robot.
 
@@ -38,7 +40,7 @@ For testing, we also built a MuJoCo simulation environment of the robot cell. It
 ## Setup
 
 - **Robot:** Seeed Studio ReBot B601 arm with three cameras
-- **Teleoperation:** Meta Quest 3 VR controller
+- **Teleoperation:** Meta Quest 3 VR controller and Leap Motion Controller
 - **Software:** [LeRobot](https://github.com/huggingface/lerobot), [ACT](https://github.com/tonyzhaozh/act), [SmolVLA](https://huggingface.co/lerobot/smolvla_base), [MuJoCo](https://mujoco.org/)
 
 <Media src="./venue.jpg" alt="Teams working at tables in a large hall" caption="The hackathon venue in Leukerbad." />
