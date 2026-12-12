@@ -21,7 +21,7 @@ const { entries } = Astro.props;
 </ol>
 
 <style>
-	/* Room on the left for the vertical line with a dot per entry. */
+	/* Rail on the left for the line and dots. */
 	ol {
 		--dot: 9px;
 		--line: 1px;
@@ -35,7 +35,6 @@ const { entries } = Astro.props;
 		border-top: 1px solid var(--border);
 	}
 
-	/* Title with the dates on the right of the same line, organization below. */
 	li {
 		--dot-y: calc(1.75rem + 1.5625rem / 2);
 		position: relative;
@@ -47,8 +46,7 @@ const { entries } = Astro.props;
 		border-bottom: 1px solid var(--border);
 	}
 
-	/* Line segment through this entry. It runs just past the top border of the
-	   first entry and the bottom border of the last. */
+	/* Overhangs the first and last entry a little. */
 	li::before {
 		--overhang: 0.5rem;
 		content: '';
@@ -68,7 +66,7 @@ const { entries } = Astro.props;
 		bottom: calc(-1 * var(--overhang));
 	}
 
-	/* Square dot level with the middle of the title's first line. */
+	/* Level with the title's first line. */
 	li::after {
 		content: '';
 		position: absolute;
@@ -102,7 +100,6 @@ const { entries } = Astro.props;
 		font-size: 0.9375rem;
 	}
 
-	/* On narrow screens, the dates go under the title instead. */
 	@media (max-width: 30rem) {
 		li {
 			grid-template-columns: 1fr;

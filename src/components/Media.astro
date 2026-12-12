@@ -1,26 +1,16 @@
 ---
-// A photo or video with an optional caption, for project pages (.mdx). It is
-// available there without an import, and `src` is a file in the project's folder:
-//
-//   <Media src="./demo.mp4" caption="The arm grasping a bottle." />
-//   <Media src="./photo.jpg" alt="The hackathon venue" caption="..." />
-//
-// Videos play automatically, muted and on a loop, like an animated image, with
-// controls to pause or scrub. They pause while scrolled out of view. Visitors
-// whose system asks for reduced motion get the first frame and a play button.
+// <Media src="./demo.mp4" caption="..." /> in a project's .mdx, with src
+// relative to the project folder. Videos autoplay muted while in view.
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 
 interface Props {
-	/** A file in the project's folder, e.g. ./demo.mp4, or an imported image. */
 	src: ImageMetadata | string;
-	/** Description of the image for screen readers. Videos use the caption. */
+	/** Images only; videos use the caption. */
 	alt?: string;
 	caption?: string;
 }
 
-// Every photo and video in the project folders, by path, e.g.
-// /src/content/projects/3-ctrl-weld/demo.mp4. Only the ones used get built.
 const images = import.meta.glob<ImageMetadata>(
 	'/src/content/projects/*/*.{jpg,jpeg,png,webp,avif}',
 	{ import: 'default' },
@@ -32,7 +22,6 @@ const videos = import.meta.glob<string>('/src/content/projects/*/*.{mp4,webm}', 
 
 const { src: given, alt = '', caption } = Astro.props;
 
-// Set by the project page: the folder of the project being rendered.
 const { projectDir } = Astro.locals;
 
 let src: ImageMetadata | string = given;
@@ -66,8 +55,7 @@ const isVideo = typeof src === 'string';
 </figure>
 
 <script>
-	// Play videos while they are in view, and pause them when they are not,
-	// unless the visitor paused them. Nothing plays by itself with reduced motion.
+	// Play videos while in view, unless the visitor paused them.
 	const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const paused = new WeakSet<HTMLVideoElement>();
 	const observer = new IntersectionObserver(
@@ -88,7 +76,7 @@ const isVideo = typeof src === 'string';
 		if (reduced) continue;
 		video.preload = 'auto';
 		observer.observe(video);
-		// Remember pauses made with the controls, not by scrolling away.
+		// Only remember pauses made by the visitor.
 		video.addEventListener('pause', () => {
 			if ('autoPause' in video.dataset) delete video.dataset.autoPause;
 			else paused.add(video);

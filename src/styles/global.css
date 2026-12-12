@@ -2,9 +2,8 @@
 @import '@fontsource-variable/inter-tight';
 @import '@fontsource-variable/fira-code';
 
-/* Colors follow the browser setting by default. The theme toggle overrides it
-   by setting data-theme on <html>, which switches color-scheme and therefore
-   every light-dark() value below. */
+/* The theme toggle sets data-theme, which switches color-scheme and with it
+   every light-dark() value. */
 :root {
 	color-scheme: light dark;
 
@@ -47,7 +46,6 @@
 	}
 }
 
-/* Keep some space above a section when jumping to it from the navbar. */
 section[id] {
 	scroll-margin-top: 2.5rem;
 }
@@ -116,7 +114,6 @@ img {
 	color: var(--muted);
 }
 
-/* Small monospace caption, used for section labels, dates and tags. */
 .label {
 	font-family: var(--font-mono);
 	font-size: 0.75rem;
@@ -126,7 +123,6 @@ img {
 	color: var(--faint);
 }
 
-/* Square bordered button, used for icon buttons and links. */
 .button {
 	display: inline-flex;
 	align-items: center;
@@ -149,8 +145,7 @@ img {
 		background-color 0.2s;
 }
 
-/* Button with its text in the content font and normal case, for links named
-   after a site or file, e.g. GitHub or CV. */
+/* For buttons naming a site or file, e.g. GitHub or CV. */
 .button.plain {
 	font-family: var(--font-sans);
 	font-size: 0.9375rem;
@@ -158,8 +153,6 @@ img {
 	text-transform: none;
 }
 
-/* Detail after the label, e.g. a username or repository: dimmed and in
-   smaller monospace, as handles and paths are usually written. */
 .button.plain .handle {
 	font-family: var(--font-mono);
 	font-size: 0.8125rem;
@@ -191,8 +184,7 @@ img {
 	color: var(--accent);
 }
 
-/* Faint crosses at the corners of a grid behind the whole page, fading out
-   toward the bottom and sides. */
+/* Grid of faint crosses behind the page, fading out at the bottom and sides. */
 body {
 	--grid-line: 20%;
 	--grid-size: 40px;
@@ -208,8 +200,7 @@ body::before {
 	inset: 0;
 	z-index: -1;
 	background: color-mix(in srgb, var(--text) var(--grid-line), transparent);
-	/* Two masks, both must let a pixel through: a tile with a small cross at
-	   each grid corner, and the fade toward the bottom and sides. */
+	/* Cross tile, intersected with the fade. */
 	mask-image:
 		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M0 0h5v1H0zM35 0h5v1h-5zM0 0h1v5H0zM0 35h1v5H0z'/%3E%3C/svg%3E"),
 		radial-gradient(ellipse 70% 100% at 50% 0%, #000 var(--grid-fade), transparent 100%);
@@ -224,8 +215,7 @@ body::before {
 	pointer-events: none;
 }
 
-/* Translucent panel over the grid behind the content column, so the grid
-   is fainter behind the text and stronger at the sides. */
+/* Translucent panel behind the content column. */
 body::after {
 	content: '';
 	position: absolute;
@@ -237,7 +227,6 @@ body::after {
 	pointer-events: none;
 }
 
-/* Elements rise into view as they scroll in, where the browser supports it. */
 @keyframes rise {
 	from {
 		opacity: 0;

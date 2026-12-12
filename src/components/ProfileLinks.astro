@@ -2,7 +2,7 @@
 import Icon from './Icon.astro';
 
 interface Props {
-	/** Stack the buttons and show the username next to each label. */
+	/** Stacked, with the handle after each label. */
 	detailed?: boolean;
 }
 
@@ -53,7 +53,6 @@ const links = [
 		height: 1.375rem;
 	}
 
-	/* Stacked, larger buttons with the username pushed to the right. */
 	.detailed {
 		flex-direction: column;
 	}

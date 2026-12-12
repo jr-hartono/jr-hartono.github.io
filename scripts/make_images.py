@@ -6,14 +6,7 @@
 #     "brotli>=1.1",  # for reading the .woff2 fonts from node_modules
 # ]
 # ///
-"""Generate the favicon, touch icon and link preview image in public/.
-
-Run after changing the colours or the text below, with `npm install` done:
-
-    uv run scripts/make_images.py
-
-uv installs the dependencies listed above in a cached environment.
-"""
+"""Generate the favicon, touch icon and link preview image in public/."""
 
 import io
 from pathlib import Path
@@ -33,9 +26,8 @@ MUTED = (153, 153, 153)  # white at 60% on the background
 ACCENT = (253, 212, 143)  # RWTH orange 50
 CROSS = (56, 56, 56)  # white at 20% on the background
 
-# Small cross at each grid corner, as in the site background.
-CELL = 40
-ARM = 5
+GRID_SIZE = 40
+CROSS_ARM = 5
 
 
 def font(package: str, file: str, weight: int, size: int) -> ImageFont.FreeTypeFont:
@@ -62,16 +54,16 @@ def crosses(size: tuple[int, int], fade_from: float) -> Image.Image:
     width, height = size
     layer = Image.new("RGB", size, BG)
     draw = ImageDraw.Draw(layer)
-    for y in range(0, height + 1, CELL):
+    for y in range(0, height + 1, GRID_SIZE):
         strength = (
             1.0
             if y <= fade_from * height
             else 1 - (y - fade_from * height) / ((1 - fade_from) * height)
         )
         color = tuple(round(b + (c - b) * strength) for b, c in zip(BG, CROSS))
-        for x in range(0, width + 1, CELL):
-            draw.rectangle((x - ARM, y, x + ARM, y), fill=color)
-            draw.rectangle((x, y - ARM, x, y + ARM), fill=color)
+        for x in range(0, width + 1, GRID_SIZE):
+            draw.rectangle((x - CROSS_ARM, y, x + CROSS_ARM, y), fill=color)
+            draw.rectangle((x, y - CROSS_ARM, x, y + CROSS_ARM), fill=color)
     return layer
 
 

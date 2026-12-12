@@ -49,7 +49,6 @@ const { label, wide = false } = Astro.props;
 			});
 		};
 
-		// Buttons move one screen of whole cards.
 		const scrollPage = (direction: 1 | -1) => {
 			const step = cardStep();
 			const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
@@ -63,12 +62,8 @@ const { label, wide = false } = Astro.props;
 			next.disabled = track.scrollLeft >= max - 1;
 		};
 
-		// A vertical mouse wheel moves the carousel one card per notch. While a
-		// scroll animation is running, the next notch moves on from the card being
-		// scrolled to, so fast wheel turns move several cards. At either end, the
-		// wheel scrolls the page as usual. Horizontal trackpad swipes are left to
-		// the browser.
-		const WHEEL_STEP = 40; // pixels of wheel movement per card
+		// The wheel moves one card per notch, and scrolls the page at either end.
+		const WHEEL_PIXELS_PER_CARD = 40;
 		let targetIndex: number | null = null;
 		let wheelDelta = 0;
 		let wheelIdle: ReturnType<typeof setTimeout> | undefined;
@@ -98,7 +93,7 @@ const { label, wide = false } = Astro.props;
 				}, 400);
 
 				wheelDelta += delta;
-				if (Math.abs(wheelDelta) < WHEEL_STEP) return;
+				if (Math.abs(wheelDelta) < WHEEL_PIXELS_PER_CARD) return;
 				wheelDelta = 0;
 
 				targetIndex = Math.min(Math.max(index + direction, 0), lastIndex());
@@ -155,8 +150,6 @@ const { label, wide = false } = Astro.props;
 		stroke-linecap: square;
 	}
 
-	/* Cards are sized so a whole number of them fits: 3 on desktop, 2 on
-	   tablets, and 1 on phones with the edge of the next one showing. */
 	.track {
 		--per-view: 3;
 		--gap: 1.5rem;
@@ -165,7 +158,7 @@ const { label, wide = false } = Astro.props;
 		grid-auto-flow: column;
 		gap: var(--gap);
 		margin: 0;
-		/* Room for the focus outline, which would otherwise be clipped. */
+		/* Room for the focus outline. */
 		padding: 4px;
 		overflow-x: auto;
 		overscroll-behavior-x: contain;
@@ -200,12 +193,8 @@ const { label, wide = false } = Astro.props;
 		}
 	}
 
-	/* Wide: one large card lined up with the page, with the edges of the
-	   cards before and after it showing in the side margins, so that it is
-	   clear there are more. The track reaches out into the margins by --out
-	   on each side. Where the margins are too narrow for an edge of --peek,
-	   the cards get narrower instead.
-	   100cqi is the width of the page column, 100vw that of the window. */
+	/* Wide: one card at page width, with its neighbours peeking into the side
+	   margins. 100cqi is the page column, 100vw the window. */
 	.carousel.wide {
 		container-type: inline-size;
 	}
@@ -213,7 +202,6 @@ const { label, wide = false } = Astro.props;
 	.track.wide {
 		--gap: 1.25rem;
 		--peek: min(3.5rem, 6cqi);
-		/* Room in the side margin, keeping 1rem from the window edge. */
 		--out: clamp(0px, (100vw - 100cqi) / 2 - 1rem, var(--peek) + var(--gap));
 		--card: calc(100cqi - 2 * (var(--peek) + var(--gap) - var(--out)));
 		grid-auto-columns: var(--card);

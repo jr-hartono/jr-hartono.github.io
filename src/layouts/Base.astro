@@ -5,9 +5,8 @@ import '../styles/global.css';
 
 interface Props {
 	title?: string;
-	/** One or two sentences for search results and link previews. */
 	description?: string;
-	/** Link preview image, as an absolute or site-relative URL. */
+	/** Link preview image, absolute or site-relative */
 	image?: string;
 }
 
@@ -34,7 +33,6 @@ const imageUrl = new URL(image, Astro.site);
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<meta name="theme-color" content="#fbfbfb" media="(prefers-color-scheme: light)" />
 		<meta name="theme-color" content="#090909" media="(prefers-color-scheme: dark)" />
-		<!-- Link previews on LinkedIn, in chat apps and elsewhere. -->
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content={siteName} />
 		<meta property="og:title" content={pageTitle} />
@@ -43,7 +41,7 @@ const imageUrl = new URL(image, Astro.site);
 		<meta property="og:image" content={imageUrl} />
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="generator" content={Astro.generator} />
-		<!-- Apply the saved theme before the page paints, to avoid a flash. -->
+		<!-- Set the theme before the first paint to avoid a flash. -->
 		<script is:inline>
 			try {
 				const theme = localStorage.getItem('theme');
@@ -133,8 +131,7 @@ const imageUrl = new URL(image, Astro.site);
 		color: var(--accent);
 	}
 
-	/* On narrower screens, the section links move to their own row. The
-	   breakpoint is where name, links and icons stop fitting on one line. */
+	/* Where the name, links and icons stop fitting on one line. */
 	@media (max-width: 62rem) {
 		nav {
 			order: 1;

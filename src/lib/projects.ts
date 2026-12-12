@@ -1,7 +1,4 @@
-/**
- * Splits a project path like `10-master-thesis/index.md` into its order and id,
- * from the name of the project's folder.
- */
+/** 10-master-thesis/index.md → { order: 10, id: "master-thesis" } */
 export function parseProjectPath(path: string) {
 	const [folder, fileName] = path.split('/').slice(-2);
 	const match = folder?.match(/^(\d+)-(.+)$/);
