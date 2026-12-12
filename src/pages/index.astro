@@ -1,21 +1,16 @@
 ---
-import { getCollection } from 'astro:content';
 import Icon from '../components/Icon.astro';
 import ProfileLinks from '../components/ProfileLinks.astro';
 import Carousel from '../components/Carousel.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Timeline from '../components/Timeline.astro';
 import { education, experience } from '../data/cv';
-import { parseProjectPath } from '../lib/projects';
+import { getProjects } from '../lib/getProjects';
 import Base from '../layouts/Base.astro';
 
-// Highest order prefix in the folder name first, e.g. 10-master-thesis
-const order = (filePath = '') => parseProjectPath(filePath).order;
 const email = 'justinus.riandy.hartono@gmail.com';
 
-const projects = (await getCollection('projects', ({ data }) => !data.hidden)).sort(
-	(a, b) => order(b.filePath) - order(a.filePath),
-);
+const projects = await getProjects();
 ---
 
 <Base>
