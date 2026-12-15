@@ -1,0 +1,68 @@
+---
+title: ROS 2 Stack for a Mobile Manipulator
+summary: A ROS 2 control stack for a mobile manipulator, built to replace its ROS 1 stack, from the CANopen motor drives up to navigation and motion planning, on the real robot and in simulation.
+start: 2025-09
+end: 2026-10
+context: Laboratory for Machine Tools (WZL), RWTH Aachen
+tags: [ROS 2, ros2_control, CANopen, Nav2, MoveIt, Gazebo, Docker]
+cover: ./cover.jpg
+coverAlt: The UR10e arm with motion capture markers and a laser tracker target, mounted on the mobile platform in the lab
+---
+
+The mobile manipulator "HeRo" at the Laboratory for Machine Tools and Production Engineering (WZL) of RWTH Aachen consists of a Universal Robots UR10e arm on a Henkel+Roth MR3 mobile platform. Its original control stack was built on ROS 1, which has reached its end of life. To use the robot for research on whole-body motion planning and automated calibration, including my [master's thesis](/projects/master-thesis/), I modernized it to use ROS 2 Jazzy.
+
+<Media
+  src="./robot.jpg"
+  alt="The mobile manipulator in the lab: a UR10e arm with motion capture markers on a gray and red mobile platform"
+  caption="The robot, with motion capture markers on the arm and platform."
+/>
+
+Instead of porting the ROS 1 packages one by one, some of which were outdated and no longer maintained, I built the new stack from scratch, layer by layer: the robot description, the hardware interfaces and controllers for the platform and the arm, motion planning, mapping and navigation, a simulation, and a Docker image to deploy it all on the robot.
+
+## Driving the platform
+
+The platform's wheels are driven by motor controllers on the robot's CAN bus. They follow the CANopen CiA 402 profile for drives, in which each drive has to step through a state machine before it accepts commands, and reports its state in standard objects. Figuring out what the original stack did took a lot of debugging, and setting this up taught me a lot about the low-level side of a robot: the drive's object dictionary, its states and operation modes, and how the commands travel over the CAN bus.
+
+I integrated the drives with ros2_canopen, which runs the CANopen master and connects the drives to ros2_control. The drives run in profile velocity mode, synchronized at 50 Hz, and a differential drive controller converts velocity commands for the platform into wheel speeds.
+
+<Media
+  src="./drive-test.mp4"
+  caption="One of the first tests on the real platform: driving 1 m forward and back."
+/>
+
+## Mapping, localization, and navigation
+
+For mapping and localization, the platform carries two SICK laser scanners at opposite corners. Since SLAM Toolbox and Nav2's localization only accept laser scan messages from a single source, a merger node combines both into one scan around the robot. After I mapped the lab with SLAM Toolbox, Nav2 uses this map to localize the robot and plan paths around obstacles, with its configuration tuned for this platform. I also integrated the lab's OptiTrack motion capture system into the stack to further improve the robot's localization.
+
+<Media
+  src="./follow.mp4"
+  caption="The robot following a marker that I carry, tracked by the motion capture system in the lab."
+/>
+
+## Controlling the arm
+
+The UR10e is controlled through the Universal Robots ROS 2 driver. MoveIt plans collision-free motions for the arm, with the platform, the arm itself, the mounted equipment, and the different end-effectors in its collision model. For real-time control, MoveIt Servo turns velocity or pose targets into joint commands while checking for collisions and singularities. In the video below, the end-effector follows a marker tracked by the motion capture system. The jitter comes from filtering parameters that still need to be tuned to smooth out the measurement noise.
+
+<Media
+  src="./servo.mp4"
+  caption="The end-effector following a marker in real time with MoveIt Servo."
+/>
+
+## Simulation and deployment
+
+For development without the real robot, I also configured a Gazebo simulation. It runs the same controllers through gz_ros2_control and simulates the laser scanners, so navigation and motion planning run in simulation exactly as on the robot. This made it possible to test new features before trying them on the real robot.
+
+<Media
+  src="./gazebo.jpg"
+  alt="The simulated robot in Gazebo, a UR10e arm on the mobile platform, between gray cylinder obstacles on a grid floor"
+  caption="The robot in the Gazebo simulation."
+/>
+
+The whole control stack is packaged as a Docker image, which runs on the robot's onboard industrial PC with access to the CAN bus. Since all dependencies are included in the image, the stack runs the same on any computer without installing anything besides Docker.
+
+## Setup
+
+- **Robot:** Universal Robots UR10e on a Henkel+Roth MR3 mobile platform
+- **Drive system:** Wittenstein motor controllers, CANopen CiA 402
+- **Sensors:** SICK laser scanners, OptiTrack motion capture system
+- **Software:** [ROS 2](https://docs.ros.org/en/jazzy/), [ros2_control](https://control.ros.org/), [ros2_canopen](https://github.com/ros-industrial/ros2_canopen), [SLAM Toolbox](https://github.com/SteveMacenski/slam_toolbox), [Nav2](https://nav2.org/), [MoveIt](https://moveit.ai/), [Gazebo](https://gazebosim.org/), [Docker](https://www.docker.com/)
