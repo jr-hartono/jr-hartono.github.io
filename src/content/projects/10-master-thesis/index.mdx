@@ -24,7 +24,7 @@ A kinematic calibration identifies these geometric parameters from measurements 
 
 ## How it works
 
-The robot, nicknamed "HeRo", consists of a Universal Robots UR10e arm on a Henkel+Roth MR3 mobile platform. Motion capture cameras are mounted on the ceiling truss of the lab, and a laser tracker is placed on a tripod next to the robot.
+The robot, nicknamed "HeRo", consists of a Universal Robots UR10e arm on a Henkel+Roth MR3 mobile platform, running the [ROS 2 stack](/projects/ros-migration/) that I built for it. Motion capture cameras are mounted on the ceiling truss of the lab, and a laser tracker is placed on a tripod next to the robot.
 
 <Media
   src="./setup.jpg"
@@ -33,6 +33,12 @@ The robot, nicknamed "HeRo", consists of a Universal Robots UR10e arm on a Henke
 />
 
 During the measurement process, the arm is commanded to move through 200 poses spread over its workspace. At each pose, the joint angles are recorded together with the end-effector pose from both measurement systems. The motion capture system measures the reflective markers, while the laser tracker measures the active target mounted on the end-effector.
+
+<Media
+  src="./poses.png"
+  alt="3D view of the robot model surrounded by 200 coordinate frames spread over a sphere around it"
+  caption="The 200 command poses, sampled across the robot's workspace and oriented so the laser tracker target faces the tracker."
+/>
 
 From these measurements, a robot-world-hand-eye calibration first finds where the measurement targets sit relative to the flange and the base. Then the parameters of two kinematic models are identified with nonlinear least squares: the classic Denavit–Hartenberg (DH) model and the product of exponentials (POE) model. The UR10e has several parallel joint axes, which makes the DH model ill-conditioned. The POE model describes each joint axis directly and fits the robot better with both measurement systems.
 
