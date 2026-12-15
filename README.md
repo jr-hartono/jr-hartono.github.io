@@ -27,8 +27,7 @@ Secrets:
 - `TYPST_CV_DEPLOY_KEY` (this repo): private half of a read-only deploy key on
   `typst_cv`.
 - `SITE_DISPATCH_TOKEN` (`typst_cv`): fine-grained token for this repo only,
-  with *Contents: read and write*. It expires, so renew it when GitHub warns you.
-
+  with *Contents: read and write*.
 ## Add a project
 
 Each project is a folder in `src/content/projects/`, named `<order>-<id>`, with
