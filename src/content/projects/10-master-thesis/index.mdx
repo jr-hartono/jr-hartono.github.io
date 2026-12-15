@@ -1,0 +1,77 @@
+---
+title: "Master's Thesis: Motion Capture for Kinematic Calibration"
+summary: Kinematic calibration and online error compensation of a mobile manipulator using motion capture, evaluated with a laser tracker according to ISO 9283, improving the robot's positioning accuracy by 75%.
+start: 2026-04
+end: 2026-10
+context: Laboratory for Machine Tools (WZL), RWTH Aachen
+tags: [Kinematic Calibration, Motion Capture, EKF, ISO 9283, ROS 2]
+cover: ./cover.jpg
+coverAlt: The UR10e arm on its mobile platform in the lab, with the motion capture cameras mounted on the ceiling truss above
+---
+
+My master's thesis: "Motion Capture for Calibration and Kinematic Error Compensation of Autonomous Mobile Manipulators in Industrial Applications", written at the Laboratory for Machine Tools (WZL) of RWTH Aachen.
+
+## The problem
+
+An autonomous mobile manipulator combines a robot arm with a mobile platform. Its kinematic chain therefore includes the pose of the platform and the mounting of the arm, and errors in any of these propagate to the end-effector. While industrial arms can repeat a pose to within a few hundredths of a millimeter, the pose they reach can be off from the commanded one by several millimeters. Most of this error is geometric: link lengths and joint offsets differ slightly from the nominal model.
+
+A kinematic calibration identifies these geometric parameters from measurements of the robot at various poses. The state-of-the-art instrument for this is a laser tracker, which is very accurate but expensive. It measures only one target at a time, and it needs extra equipment to measure orientation. In contrast, a motion capture system can measure both the position and orientation of several targets at once, at a high frame rate. The thesis investigates how accurately a motion capture system can calibrate a mobile manipulator, and whether its live measurements can further reduce the remaining errors through online compensation.
+
+<Media
+  src="./measurement.mp4"
+  caption="Recording the calibration measurements: the robot moves through the command poses, while the motion capture system and the laser tracker measure the robot's pose."
+/>
+
+## How it works
+
+The robot, nicknamed "HeRo", consists of a Universal Robots UR10e arm on a Henkel+Roth MR3 mobile platform. Motion capture cameras are mounted on the ceiling truss of the lab, and a laser tracker is placed on a tripod next to the robot.
+
+<Media
+  src="./setup.jpg"
+  alt="The lab with the mobile manipulator in the back, the laser tracker on the right, the motion capture cameras on the ceiling, and the laptops in front"
+  caption="The setup in the lab."
+/>
+
+During the measurement process, the arm is commanded to move through 200 poses spread over its workspace. At each pose, the joint angles are recorded together with the end-effector pose from both measurement systems. The motion capture system measures the reflective markers, while the laser tracker measures the active target mounted on the end-effector.
+
+From these measurements, a robot-world-hand-eye calibration first finds where the measurement targets sit relative to the flange and the base. Then the parameters of two kinematic models are identified with nonlinear least squares: the classic Denavit–Hartenberg (DH) model and the product of exponentials (POE) model. The UR10e has several parallel joint axes, which makes the DH model ill-conditioned. The POE model describes each joint axis directly and fits the robot better with both measurement systems.
+
+<Media
+  src="./overview.png"
+  alt="Diagram of the method: offline calibration with laser tracker and motion capture, compensation with the calibrated models or an EKF, and evaluation with ISO 9283 and peg-in-hole"
+  caption="Overview of the method: offline calibration, compensation and evaluation."
+/>
+
+The forward kinematics with the identified parameters serves as the offline compensation. For the online compensation, an extended Kalman filter (EKF) fuses the pose from the calibrated forward kinematics with the live motion capture pose. A Cartesian controller then moves the robot to the target pose using this estimate as feedback.
+
+<Media
+  src="./control.png"
+  alt="Block diagram of the control loop: Cartesian controller, inverse kinematics and robot driver, with forward kinematics and motion capture feeding an EKF that estimates the pose"
+  caption="The control architecture of the online compensation."
+/>
+
+## Results
+
+On the test poses, the calibration with motion capture reduces the mean position error by 75%, from 3.17 mm with the nominal parameters to 0.81 mm, close to the 0.75 mm of the laser tracker calibration.
+
+<Media
+  src="./histogram.png"
+  alt="Histogram of position errors: nominal model spread from 1 to 6 mm, factory calibration mostly below 2.5 mm, both POE models mostly below 1.5 mm"
+  caption="Position errors on the test poses for the nominal, factory and calibrated models."
+/>
+
+In an ISO 9283 pose accuracy test measured with the laser tracker, the nominal model reaches 1.42 mm, the factory calibration 1.06 mm and the motion capture calibration 1.02 mm. While slightly better than the factory calibration, the motion capture calibration is limited by the accuracy of the motion capture system itself. Incorporating the live motion capture measurements into an online compensation further reduces the mean position error to 0.68 mm, close to the 0.61 mm of the laser tracker calibration.
+
+To show the effect on an assembly task, the robot also inserts a precision-machined peg into holes with various tolerance fits, while recording the contact forces during each insertion. With the nominal model, the peg already fails at the hole with the largest clearance, while all calibrated models insert it. The online compensation allows the robot to insert the peg with less axial force than the factory calibration, showing that the improved accuracy translates to better performance in a real-world task.
+
+<Media
+  src="./peg-in-hole.mp4"
+  caption="Inserting the peg into the holes (2x speed), with the contact forces measured by the robot's built-in force-torque sensor."
+/>
+
+## Setup
+
+- **Robot:** Universal Robots UR10e on a Henkel+Roth MR3 mobile platform
+- **Motion capture:** OptiTrack Prime<sup>x</sup> 41 cameras
+- **Laser tracker:** Leica AT960 with a T-Mac active target
+- **Software:** [ROS 2](https://docs.ros.org/en/jazzy/), [MoveIt](https://moveit.ai/), [SciPy](https://scipy.org/), [OpenCV](https://opencv.org/)
