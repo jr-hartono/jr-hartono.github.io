@@ -9,7 +9,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "cv": "typst compile ../typst_cv/CV_Justinus_Riandy_Hartono.typ public/CV_Justinus_Riandy_Hartono.pdf"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",

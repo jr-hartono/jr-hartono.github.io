@@ -1,5 +1,7 @@
 # build output
 dist/
+# compiled from the typst_cv repo during the build
+public/CV_Justinus_Riandy_Hartono.pdf
 # generated types
 .astro/
 

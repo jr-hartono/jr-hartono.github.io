@@ -11,7 +11,23 @@ Needs Node.js 22.23.4 or later.
 npm install
 npm run dev      # dev server at http://localhost:4321
 npm run build    # static site in dist/
+npm run cv       # compile the CV button's PDF from ../typst_cv
 ```
+
+## Deployment
+
+Every push to `main` builds the site and publishes it to GitHub Pages
+(`.github/workflows/deploy.yml`). The build checks out the private `typst_cv`
+repo and compiles the CV into `public/CV_Justinus_Riandy_Hartono.pdf`. The PDF
+is never committed. When `typst_cv` changes, it sends a `cv-updated` event to
+this repo, which starts a rebuild.
+
+Secrets:
+
+- `TYPST_CV_DEPLOY_KEY` (this repo): private half of a read-only deploy key on
+  `typst_cv`.
+- `SITE_DISPATCH_TOKEN` (`typst_cv`): fine-grained token for this repo only,
+  with *Contents: read and write*. It expires, so renew it when GitHub warns you.
 
 ## Add a project
 
