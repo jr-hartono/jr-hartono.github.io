@@ -213,4 +213,18 @@ const { label, wide = false } = Astro.props;
 	.track.wide > :global(li) {
 		scroll-snap-align: center;
 	}
+
+	/* Narrow: cards align with the text, the next one peeks in at the edge. */
+	@media (max-width: 36rem) {
+		.track.wide {
+			--card: calc(100cqi - 2.5rem);
+			margin-inline: calc(-1 * var(--page-margin));
+			padding-inline: var(--page-margin);
+			scroll-padding-inline: var(--page-margin);
+		}
+
+		.track.wide > :global(li) {
+			scroll-snap-align: start;
+		}
+	}
 </style>
