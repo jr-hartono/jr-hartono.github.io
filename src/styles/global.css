@@ -222,7 +222,7 @@ body::after {
 	position: absolute;
 	inset: 0 auto 0 50%;
 	z-index: -1;
-	width: calc(min(100%, var(--content-width)) + 3rem);
+	width: min(100%, var(--content-width) + 3rem);
 	translate: -50%;
 	background: color-mix(in srgb, var(--bg) var(--panel-opacity), transparent);
 	pointer-events: none;
