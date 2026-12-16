@@ -66,7 +66,7 @@ const imageUrl = new URL(image, Astro.site);
 			</nav>
 			<div class="actions">
 				<a
-					class="button icon"
+					class="button icon social"
 					href="https://github.com/jr-hartono"
 					aria-label="GitHub"
 					title="GitHub"
@@ -74,14 +74,14 @@ const imageUrl = new URL(image, Astro.site);
 					<Icon name="github" />
 				</a>
 				<a
-					class="button icon"
+					class="button icon social"
 					href="https://www.linkedin.com/in/jr-hartono"
 					aria-label="LinkedIn"
 					title="LinkedIn"
 				>
 					<Icon name="linkedin" />
 				</a>
-				<span class="separator" aria-hidden="true"></span>
+				<span class="separator social" aria-hidden="true"></span>
 				<ThemeToggle />
 			</div>
 		</header>
@@ -119,7 +119,7 @@ const imageUrl = new URL(image, Astro.site);
 	nav {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.75rem 2.25rem;
+		gap: 0.75rem 1.5rem;
 		margin-left: auto;
 	}
 
@@ -132,7 +132,7 @@ const imageUrl = new URL(image, Astro.site);
 	}
 
 	/* Where the name, links and icons stop fitting on one line. */
-	@media (max-width: 62rem) {
+	@media (max-width: 60rem) {
 		nav {
 			order: 1;
 			width: 100%;
@@ -160,6 +160,25 @@ const imageUrl = new URL(image, Astro.site);
 		height: 1.5rem;
 		margin: 0 0.5rem;
 		background: var(--border-strong);
+	}
+
+	@media (max-width: 30rem) {
+		.social {
+			display: none;
+		}
+	}
+
+	@media (max-width: 40rem) {
+		nav {
+			flex-wrap: nowrap;
+			justify-content: space-between;
+			gap: 0.75rem;
+		}
+
+		nav a {
+			font-size: clamp(0.5625rem, 3vw, 0.75rem);
+			letter-spacing: 0.1em;
+		}
 	}
 
 	main {
