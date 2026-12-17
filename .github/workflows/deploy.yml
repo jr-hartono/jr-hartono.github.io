@@ -17,25 +17,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Check out the CV source
-        uses: actions/checkout@v7
-        with:
-          repository: jr-hartono/typst_cv
-          ssh-key: ${{ secrets.TYPST_CV_DEPLOY_KEY }}
-          path: typst_cv
-
-      - uses: typst-community/setup-typst@v5
-        with:
-          typst-version: 0.15.1
-
-      - name: Install the CV font
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y fonts-noto-core
-          typst fonts | grep -qx "Noto Sans"
-
-      - name: Compile the CV
-        run: typst compile typst_cv/CV_Justinus_Riandy_Hartono.typ public/CV_Justinus_Riandy_Hartono.pdf
+      - name: Download the CV
+        env:
+          GH_TOKEN: ${{ secrets.CV_SITE_TOKEN }}
+        run: >
+          gh release download latest
+          --repo jr-hartono/typst_cv
+          --pattern CV_Justinus_Riandy_Hartono.pdf
+          --dir public
 
       - uses: withastro/action@v6
 

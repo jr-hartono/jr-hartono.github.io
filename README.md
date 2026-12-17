@@ -17,17 +17,15 @@ npm run cv       # compile the CV button's PDF from ../typst_cv
 ## Deployment
 
 Every push to `main` builds the site and publishes it to GitHub Pages
-(`.github/workflows/deploy.yml`). The build checks out the private `typst_cv`
-repo and compiles the CV into `public/CV_Justinus_Riandy_Hartono.pdf`. The PDF
-is never committed. When `typst_cv` changes, it sends a `cv-updated` event to
-this repo, which starts a rebuild.
+(`.github/workflows/deploy.yml`). The build downloads the CV from the `latest`
+release of the private `typst_cv` repo into
+`public/CV_Justinus_Riandy_Hartono.pdf`. The PDF is never committed. When the CV is updated, `typst_cv` sends a `cv-updated` event to this repo, which
+starts a rebuild.
 
-Secrets:
+Secret: `CV_SITE_TOKEN`, the same fine-grained token as in `typst_cv`, with
+*Contents: read and write* on both repos. This repo uses it to download the CV,
+and `typst_cv` uses it to start a rebuild.
 
-- `TYPST_CV_DEPLOY_KEY` (this repo): private half of a read-only deploy key on
-  `typst_cv`.
-- `SITE_DISPATCH_TOKEN` (`typst_cv`): fine-grained token for this repo only,
-  with *Contents: read and write*.
 ## Add a project
 
 Each project is a folder in `src/content/projects/`, named `<order>-<id>`, with
