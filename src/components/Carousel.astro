@@ -1,14 +1,12 @@
 ---
 interface Props {
 	label: string;
-	/** One large card at a time instead of three. */
-	wide?: boolean;
 }
 
-const { label, wide = false } = Astro.props;
+const { label } = Astro.props;
 ---
 
-<div class:list={['carousel', { wide }]} data-carousel>
+<div class="carousel" data-carousel>
 	<div class="header">
 		<slot name="heading" />
 		<div class="controls">
@@ -20,7 +18,7 @@ const { label, wide = false } = Astro.props;
 			</button>
 		</div>
 	</div>
-	<ul class:list={['track', { wide }]} role="region" aria-label={label} tabindex="0">
+	<ul class="track" role="region" aria-label={label} tabindex="0">
 		<slot />
 	</ul>
 </div>
@@ -150,19 +148,26 @@ const { label, wide = false } = Astro.props;
 		stroke-linecap: square;
 	}
 
+	/* One card at page width, with its neighbours peeking into the side
+	   margins. 100cqi is the page column, 100vw the window. */
+	.carousel {
+		container-type: inline-size;
+	}
+
 	.track {
-		--per-view: 3;
-		--gap: 1.5rem;
+		--gap: 1.25rem;
+		--peek: min(3.5rem, 6cqi);
+		--out: clamp(0px, (100vw - 100cqi) / 2 - 1rem, var(--peek) + var(--gap));
+		--card: calc(100cqi - 2 * (var(--peek) + var(--gap) - var(--out)));
 		display: grid;
-		grid-auto-columns: calc((100% - (var(--per-view) - 1) * var(--gap)) / var(--per-view));
+		grid-auto-columns: var(--card);
 		grid-auto-flow: column;
 		gap: var(--gap);
-		margin: 0;
-		/* Room for the focus outline. */
-		padding: 4px;
+		margin: 0 calc(-1 * var(--out));
+		/* Vertical room for the focus outline. */
+		padding: 4px calc((100cqi + 2 * var(--out) - var(--card)) / 2);
 		overflow-x: auto;
 		overscroll-behavior-x: contain;
-		scroll-padding-inline: 4px;
 		scroll-snap-type: x mandatory;
 		scrollbar-width: none;
 		list-style: none;
@@ -178,52 +183,19 @@ const { label, wide = false } = Astro.props;
 	}
 
 	.track > :global(li) {
-		scroll-snap-align: start;
-	}
-
-	@media (max-width: 56rem) {
-		.track {
-			--per-view: 2;
-		}
-	}
-
-	@media (max-width: 36rem) {
-		.track {
-			--per-view: 1.15;
-		}
-	}
-
-	/* Wide: one card at page width, with its neighbours peeking into the side
-	   margins. 100cqi is the page column, 100vw the window. */
-	.carousel.wide {
-		container-type: inline-size;
-	}
-
-	.track.wide {
-		--gap: 1.25rem;
-		--peek: min(3.5rem, 6cqi);
-		--out: clamp(0px, (100vw - 100cqi) / 2 - 1rem, var(--peek) + var(--gap));
-		--card: calc(100cqi - 2 * (var(--peek) + var(--gap) - var(--out)));
-		grid-auto-columns: var(--card);
-		margin-inline: calc(-1 * var(--out));
-		padding-inline: calc((100cqi + 2 * var(--out) - var(--card)) / 2);
-		scroll-padding-inline: 0;
-	}
-
-	.track.wide > :global(li) {
 		scroll-snap-align: center;
 	}
 
 	/* Narrow: cards align with the text, the next one peeks in at the edge. */
 	@media (max-width: 36rem) {
-		.track.wide {
+		.track {
 			--card: calc(100cqi - 2.5rem);
 			margin-inline: calc(-1 * var(--page-margin));
 			padding-inline: var(--page-margin);
 			scroll-padding-inline: var(--page-margin);
 		}
 
-		.track.wide > :global(li) {
+		.track > :global(li) {
 			scroll-snap-align: start;
 		}
 	}
