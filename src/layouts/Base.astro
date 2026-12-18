@@ -16,7 +16,7 @@ const {
 	description = 'Robotics engineer in Aachen, Germany. Projects in robot manipulation, calibration and perception with ROS 2.',
 	image = '/og.png',
 } = Astro.props;
-const pageTitle = title ? `${title} | ${siteName}` : siteName;
+const pageTitle = title ? `${title} | ${siteName}` : `${siteName} – Robotics Engineer`;
 const url = new URL(Astro.url.pathname, Astro.site);
 const imageUrl = new URL(image, Astro.site);
 ---
