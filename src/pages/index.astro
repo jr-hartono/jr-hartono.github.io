@@ -11,9 +11,45 @@ import Base from '../layouts/Base.astro';
 const email = 'justinus.riandy.hartono@gmail.com';
 
 const projects = await getProjects();
+
+const name = 'Justinus Riandy Hartono';
+const siteId = new URL('/#website', Astro.site);
+const personId = new URL('/#person', Astro.site);
+
+const person = {
+	'@type': 'Person',
+	'@id': personId,
+	name,
+	jobTitle: 'Robotics Engineer',
+	url: Astro.site,
+	image: new URL('/og.png', Astro.site),
+	email: `mailto:${email}`,
+	address: { '@type': 'PostalAddress', addressLocality: 'Aachen', addressCountry: 'DE' },
+	alumniOf: [
+		{ '@type': 'CollegeOrUniversity', name: 'RWTH Aachen University' },
+		{ '@type': 'CollegeOrUniversity', name: 'FH Aachen University of Applied Sciences' },
+	],
+	knowsAbout: ['Robotics', 'Robot manipulation', 'Calibration', 'Perception', 'ROS 2'],
+	sameAs: ['https://github.com/jr-hartono', 'https://www.linkedin.com/in/jr-hartono'],
+};
+
+const structuredData = {
+	'@context': 'https://schema.org',
+	'@graph': [
+		{ '@type': 'WebSite', '@id': siteId, name, url: Astro.site },
+		{
+			'@type': 'ProfilePage',
+			url: Astro.site,
+			isPartOf: { '@id': siteId },
+			mainEntity: { '@id': personId },
+		},
+		person,
+	],
+};
 ---
 
 <Base>
+	<script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 	<section class="intro">
 		<p class="label accent">Robotics Engineer · Aachen, Germany</p>
 		<h1>Justinus Riandy Hartono</h1>
